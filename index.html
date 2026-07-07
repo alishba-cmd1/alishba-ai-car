@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Alishba AI Car Recommendation System</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; font-family:'Poppins', sans-serif; }
+  body { background-color:#0f172a; color:white; line-height:1.6; }
+
+  body, .hero, #about, #cars, #recommend, .testimonial-container { max-width:1440px; margin:0 auto; }
+
+  /* Navbar */
+  nav { display:flex; justify-content:space-between; align-items:center; padding:1rem 2rem; background-color:rgba(15,23,42,0.95); position:sticky; top:0; z-index:10; }
+  .logo { font-size:clamp(1.25rem, 5vw, 1.5rem); font-weight:700; color:#38bdf8; }
+  .nav-links { display:flex; gap:1rem; flex-wrap:wrap; }
+  .nav-links a { text-decoration:none; color:white; font-size:clamp(0.85rem,2vw,1rem); transition:0.3s; }
+  .nav-links a:hover { color:#38bdf8; }
+
+  /* Hamburger */
+  .hamburger { display:none; flex-direction:column; gap:4px; cursor:pointer; }
+  .hamburger div { width:25px; height:3px; background:white; transition:0.3s; }
+
+  /* Hero */
+  .hero { text-align:center; padding:clamp(4rem,10vw,8rem) 1rem; background-image:url('https://images.unsplash.com/photo-1503736334956-4c8f8e92946d'); background-size:cover; background-position:center; }
+  .hero h1 { font-size:clamp(1.5rem,6vw,3rem); text-shadow:1px 1px 10px #000; }
+  .hero p { margin-top:10px; font-size:clamp(0.9rem,2vw,1.2rem); color:#e2e8f0; }
+  .hero button { margin-top:20px; padding:clamp(0.5rem,1.2vw,0.75rem) 2rem; font-size:clamp(0.85rem,1.2vw,1rem); background-color:#38bdf8; border:none; border-radius:25px; color:#0f172a; cursor:pointer; transition:0.3s; }
+  .hero button:hover { background-color:#0ea5e9; }
+
+  /* Section Titles */
+  .section-title { text-align:center; font-size:clamp(1.5rem,5vw,2em); margin:2rem 0 1rem; }
+
+  /* Filters */
+  .filters { display:flex; justify-content:center; gap:1rem; flex-wrap:wrap; margin-bottom:2rem; }
+  select { padding:0.6rem 1rem; border-radius:8px; border:none; background-color:#1e293b; color:white; }
+
+  /* Car Grid */
+  .car-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:1rem; padding:0 1rem 2rem; }
+  .car-card { background-color:#1e293b; border-radius:15px; overflow:hidden; transition:transform 0.3s ease, box-shadow 0.3s ease; }
+  .car-card:hover { transform:translateY(-10px); box-shadow:0 0 15px rgba(56,189,248,0.5); }
+  .car-card img { width:100%; height:auto; aspect-ratio:16/9; object-fit:cover; }
+  .car-info { padding:0.75rem; }
+  .car-info h3 { color:#38bdf8; margin-bottom:5px; font-size:clamp(0.9rem,2vw,1.2rem); }
+  .car-info p { font-size:clamp(0.7rem,1.5vw,0.9rem); color:#cbd5e1; }
+  .view-btn { display:block; margin:0.5rem auto 0; background:#38bdf8; border:none; padding:0.4rem 0.8rem; border-radius:20px; cursor:pointer; font-size:clamp(0.7rem,1.5vw,0.85rem); }
+
+  /* Footer */
+  footer { background-color:#1e293b; text-align:center; padding:1.5rem 0.5rem; }
+  footer p { margin-top:10px; font-size:0.85rem; color:#94a3b8; }
+  footer a { color:#38bdf8; text-decoration:none; margin:0 0.5rem; }
+
+  /* Modal */
+  .modal { display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.7); justify-content:center; align-items:center; z-index:100; padding:1rem; overflow:auto; }
+  .modal-content { background:#1e293b; padding:1.5rem; border-radius:15px; max-width:600px; width:100%; text-align:center; color:#fff; position:relative; word-wrap:break-word; }
+  .modal-content img { width:100%; border-radius:10px; margin-bottom:1rem; }
+  .close-btn { position:absolute; top:10px; right:15px; font-size:1.25rem; cursor:pointer; color:#38bdf8; }
+
+  /* Floating Car */
+  @keyframes floatCar { 0%,100%{transform:translateY(0);}50%{transform:translateY(-10px);} }
+  .floating-car { position:absolute; bottom:-20px; right:5%; width:100px; max-width:20vw; opacity:0.15; animation:floatCar 6s ease-in-out infinite; }
+
+  /* Contact Form */
+  #contactForm { background-color:#1e293b; padding:2rem 1rem; max-width:600px; margin:3rem auto; border-radius:15px; text-align:center; }
+  #contactForm input,#contactForm textarea { width:100%; margin:0.5rem 0; padding:0.6rem; border:none; border-radius:8px; background-color:#0f172a; color:white; }
+  #contactForm button { background-color:#38bdf8; border:none; padding:0.6rem 1.5rem; border-radius:25px; cursor:pointer; color:#0f172a; margin-top:0.5rem; }
+
+  /* Testimonials */
+  .testimonial-container { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:1rem; margin:0 auto 4rem; }
+  .testimonial-card { background:rgba(30,41,59,0.85); padding:1.5rem; border-radius:20px; box-shadow:0 5px 20px rgba(56,189,248,0.1); color:#cbd5e1; transition:all 0.4s ease; transform:translateY(20px); opacity:0; }
+  .testimonial-card:hover { transform:translateY(-10px) scale(1.02); box-shadow:0 10px 25px rgba(56,189,248,0.25); }
+  .user-img { width:60px; height:60px; border-radius:50%; margin-bottom:1rem; }
+
+  .brand-logos { display:flex; flex-wrap:wrap; justify-content:center; gap:1rem; align-items:center; }
+  .brand-logos img { width:clamp(50px,15vw,90px); filter:brightness(0) invert(1) opacity(0.8); transition:transform 0.3s, opacity 0.3s; }
+  .brand-logos img:hover { transform:scale(1.1); opacity:1; }
+
+  @keyframes fadeInUp { from{opacity:0; transform:translateY(40px);} to{opacity:1; transform:translateY(0);} }
+  .fade-in.visible { animation:fadeInUp 0.8s ease forwards; }
+
+  /* Scroll Top Button */
+  #scrollTopBtn { position:fixed; bottom:1.5rem; right:1.5rem; background:#38bdf8; color:#0f172a; border:none; border-radius:50%; width:45px; height:45px; font-size:1.25rem; cursor:pointer; display:none; box-shadow:0 4px 10px rgba(56,189,248,0.3); }
+
+  /* Responsive */
+  @media(max-width:1024px){ nav{padding:1rem 1.5rem;} }
+  @media(max-width:768px){
+    nav{padding:0.75rem 1rem;}
+    .nav-links{display:none; flex-direction:column; gap:0.75rem; background:#0f172a; position:absolute; top:60px; right:0; width:180px; padding:1rem; border-radius:8px;}
+    .nav-links.show{display:flex;}
+    .hamburger{display:flex;}
+    .filters{flex-direction:column; gap:0.5rem;}
+  }
+  @media(max-width:320px){
+     .hero {padding: 3rem 1rem; background-position: center top;}
+    .hero h1{font-size:1.3rem;}
+    .hero p{font-size:0.7rem;}
+    .hero button{padding:0.4rem 0.8rem; font-size:0.75rem;}
+    .testimonial-card{padding:1rem;}
+    .floating-car { width:60px; bottom:-10px; opacity:0.08; }
+  }
+  @media(max-width:320px){
+    .nav-links { width:90%; right:5%; padding: 1rem;}
+      .nav-links a {
+    font-size: 0.8rem; /* smaller, still readable */
+    padding: 0.5rem 0;
+  }
+    #scrollTopBtn { width:35px; height:35px; font-size:16px; bottom:15px; right:15px; }
+    .car-grid { gap:0.3rem; padding:0.25rem 0.25rem 0.5rem; }
+    .car-card { min-width:150px; }
+     .car-card img { aspect-ratio: auto; /* allow image to shrink naturally */ }
+    #aiResult img { max-width:100%; height:auto; }
+    .modal-content { width:95%; padding:1rem; }
+  }
+
+    footer a {
+    font-size: 0.75rem;
+    margin: 0.25rem;
+  }
+
+  @media(max-width:360px){
+  .modal-content {
+    padding: 0.75rem;
+    max-height: 85%;
+    overflow-y: auto;
+  }
+}
+@media(max-width:360px){
+  #recommend div {
+    max-width: 95%;
+    padding: 15px;
+  }}
+</style>
+
+</head>
+<body>
+<!-- Navbar -->
+<nav>
+  <div class="logo">AutoSense</div>
+  <div class="nav-links">
+    <a href="#home">Home</a>
+    <a href="#cars">Cars</a>
+    <a href="#recommend">AI Recommend</a>
+    <a href="#community">Reviews</a>
+    <a href="#contact">Contact</a>
+  </div>
+  <div class="hamburger" onclick="toggleMenu()">
+    <div></div><div></div><div></div>
+  </div>
+</nav>
+
+<!-- Hero -->
+<section id="home" class="hero">
+  <h1>Find Your Perfect Car with Auto Intelligence</h1>
+  <p>Smart recommendations powered by AI, designed for the USA market.</p>
+  <button onclick="scrollToCars()">Explore Cars</button>
+</section>
+
+<!-- About -->
+<section id="about" style="padding:5rem 1rem; background:linear-gradient(145deg,#0f172a,#1e293b); text-align:center; position:relative;">
+  <h2 class="section-title" style="color:#38bdf8;">About <span style="color:white;">AutoSense</span></h2>
+  <div style="max-width:90%; margin:0 auto; background:rgba(30,41,59,0.7); padding:2.5rem; border-radius:20px; box-shadow:0 10px 25px rgba(56,189,248,0.2);">
+    <p style="color:#cbd5e1; font-size:clamp(0.9rem,1.2vw,1.1rem); line-height:1.8;">
+      <strong style="color:#38bdf8;">AutoSense</strong> is a next-generation 
+      <span style="color:#38bdf8;">AI-powered car recommendation platform</span> built to transform the way you choose vehicles. 
+      Whether you seek speed, comfort, or efficiency, our intelligent system analyzes your preferences to match you with the perfect car.
+    </p><br>
+    <p style="color:#cbd5e1;font-size:1.1em;line-height:1.8;">
+      We blend <strong style="color:#38bdf8;">technology, design, and data-driven insight</strong> 
+      to create an effortless car discovery experience. At AutoSense, our mission is simple — 
+      <em>to connect innovation with your driving dreams.</em> 
+    </p>
+    <ul style="list-style:none; margin-top:1rem; font-size:clamp(0.85rem,1vw,1rem);">
+      <li>✅ AI-powered personalized recommendations</li>
+      <li>⚡ Fast, data-driven results</li>
+      <li>🚗 Perfect match for your lifestyle</li>
+    </ul>
+  </div>
+  <img src="https://cdn-icons-png.flaticon.com/512/3202/3202926.png" alt="Car Icon" class="floating-car">
+</section>
+
+  <section id="cars">
+    <h2 class="section-title">Explore Our Cars</h2>
+
+    <div class="filters">
+      <select id="brandFilter">
+        <option value="">All Brands</option>
+        <option value="Ford">Ford</option>
+        <option value="Tesla">Tesla</option>
+        <option value="Chevrolet">Chevrolet</option>
+        <option value="Dodge">Dodge</option>
+        <option value="Jeep">Jeep</option>
+      </select>
+
+      <select id="typeFilter">
+        <option value="">All Types</option>
+        <option value="SUV">SUV</option>
+        <option value="Sedan">Sedan</option>
+        <option value="Truck">Truck</option>
+        <option value="Sports">Sports</option>
+      </select>
+    </div>
+
+    <div id="carGrid" class="car-grid"></div>
+  </section>
+
+  <!-- AI Recommend Section -->
+  <section id="recommend" style="padding:60px 20px;text-align:center;background:#0f172a;">
+    <h2 class="section-title">AI Car Recommendation</h2>
+    <p style="color:#cbd5e1;margin-bottom:20px;">Tell us your preferences and get an AI-powered car suggestion instantly!</p>
+    
+    <div style="max-width:600px;margin:0 auto;text-align:left;background:#1e293b;padding:25px;border-radius:15px;">
+      <label for="budget">Budget Range ($):</label>
+      <input type="number" id="budget" placeholder="e.g., 45000" style="width:100%;margin:10px 0;padding:10px;border:none;border-radius:8px;background:#0f172a;color:white;">
+
+      <label for="usage">Preferred Type:</label>
+      <select id="usage" style="width:100%;margin:10px 0;padding:10px;border:none;border-radius:8px;background:#0f172a;color:white;">
+        <option value="">Select Type</option>
+        <option value="SUV">SUV</option>
+        <option value="Sedan">Sedan</option>
+        <option value="Truck">Truck</option>
+        <option value="Sports">Sports</option>
+      </select>
+
+      <label for="fuel">Fuel Preference:</label>
+      <select id="fuel" style="width:100%;margin:10px 0;padding:10px;border:none;border-radius:8px;background:#0f172a;color:white;">
+        <option value="">Select Fuel</option>
+        <option value="Petrol">Petrol</option>
+        <option value="Diesel">Diesel</option>
+        <option value="Electric">Electric</option>
+        <option value="Hybrid">Hybrid</option>
+      </select>
+
+      <button id="aiRecommendBtn" style="width:100%;padding:12px;background:#38bdf8;color:#0f172a;border:none;border-radius:25px;margin-top:10px;cursor:pointer;">Get Recommendation</button>
+
+      <div id="aiResult" style="margin-top:20px;text-align:center;"></div>
+    </div>
+  </section>
+
+
+<!-- Testimonials & Trusted Brands Section -->
+<section id="community" style="padding:80px 20px;background:linear-gradient(145deg,#0f172a,#1e293b);text-align:center;overflow:hidden;">
+  <h2 class="section-title" style="color:#38bdf8;font-size:2.3em;margin-bottom:50px;">
+    Trusted by Drivers & Leading Brands
+  </h2>
+
+  <!-- Testimonials -->
+  <div class="testimonial-container">
+    <div class="testimonial-card fade-in">
+      <img src="https://cdn-icons-png.flaticon.com/512/219/219986.png" alt="User" class="user-img">
+      <p>“AutoSense made car shopping effortless — it matched me with a hybrid SUV that fits my lifestyle perfectly!”</p>
+      <h4>— Sarah K., Florida</h4>
+    </div>
+    <div class="testimonial-card fade-in">
+      <img src="https://cdn-icons-png.flaticon.com/512/219/219970.png" alt="User" class="user-img">
+      <p>“The AI recommendations were spot-on for my budget — I found my dream car in under 10 minutes!”</p>
+      <h4>— Michael B., Texas</h4>
+    </div>
+    <div class="testimonial-card fade-in">
+      <img src="https://cdn-icons-png.flaticon.com/512/219/219969.png" alt="User" class="user-img">
+      <p>“Beautiful design, <br>fast results <br>AutoSense feels like the future of car shopping!”</p>
+      <h4>— Emily R., California</h4>
+    </div>
+  </div>
+
+</section>
+
+
+
+
+   <!-- Contact Form -->
+  <section id="contactForm">
+    <h2>Contact Us</h2>
+    <form id="form">
+      <input type="text" id="name" placeholder="Your Name" required />
+      <input type="email" id="email" placeholder="Your Email" required />
+      <textarea id="message" rows="8" placeholder="Your Message" required></textarea>
+      <button type="submit">Send Message</button>
+    </form><br>
+    <p id="formMessage"></p>
+  </section>
+
+
+
+
+  <footer id="contact">
+    <img src="https://cdn-icons-png.flaticon.com/512/197/197484.png" width="35" alt="USA Flag" /><br><br>
+    <h3>Driven by AI. Built in the USA</h3>
+    <p><a href="#about">About</a> | <a href="#contactForm">Contact</a> | <a id="privacyFooter">Privacy Policy</a></p>
+            <p>© 2025 All rights reserved. ✅</p>
+
+
+    <div style="margin-top:15px;">
+  <a href="https://www.facebook.com/"><img src="https://cdn-icons-png.flaticon.com/512/733/733547.png" width="24"></a>
+  <a href="https://www.instagram.com/"><img src="https://cdn-icons-png.flaticon.com/512/733/733558.png" width="24"></a>
+  <a href="https://www.twitter.com/"><img src="https://cdn-icons-png.flaticon.com/512/733/733579.png" width="24"></a>
+</div>
+  </footer>
+
+<!-- Detail Modal -->
+  <div id="detailModal" class="modal">
+    <div class="modal-content">
+      <span class="close-btn" onclick="closeModal()">&times;</span>
+      <img id="detailImg" src="" alt="Car Image">
+      <h3 id="detailName"></h3>
+      <p id="detailInfo"></p>
+      <p id="detailPrice" style="color:#38bdf8;font-weight:bold;"></p>
+    </div>
+  </div>
+
+  <!-- Privacy Policy Modal -->
+  <div id="privacyModal" class="modal">
+    <div class="modal-content" style="max-width:600px;text-align:left;">
+      <span class="close-btn" onclick="closePrivacy()">&times;</span>
+      <h2>Privacy Policy</h2>
+      <p>We value your privacy. AutoSense does not collect personal data without consent.
+         Information submitted through the contact form is used solely for response purposes.
+         No data is shared with third parties.</p>
+      <p style="margin-top:15px;">© 2026 Alishba Khan. All Rights Reserved</p>
+    </div>
+  </div>
+ <button id="scrollTopBtn" style="
+  position:fixed;bottom:25px;right:25px;
+  background:#38bdf8;color:#0f172a;border:none;
+  border-radius:50%;width:45px;height:45px;
+  font-size:20px;cursor:pointer;display:none;
+  box-shadow:0 4px 10px rgba(56,189,248,0.3);
+">↑</button>
+  <script>
+   // === Car Data ===
+const cars = [
+  // Ford (5)
+  { name: "Ford Mustang", brand: "Ford", price: "$42,000", type: "Sports", fuel: "Petrol", img: "https://images.unsplash.com/photo-1503376780353-7e6692767b70" },
+  { name: "Ford Explorer", brand: "Ford", price: "$38,000", type: "SUV", fuel: "Petrol", img: "https://static1.topspeedimages.com/wordpress/wp-content/uploads/2024/10/2025-ford-explorer-st_03.jpg" },
+  { name: "Ford F-150", brand: "Ford", price: "$45,000", type: "Truck", fuel: "Diesel", img: "https://www.motortrend.com/uploads/2023/09/2024-Ford-F-150-Lariat-1.jpg" },
+  { name: "Ford Edge", brand: "Ford", price: "$37,000", type: "SUV", fuel: "Petrol", img: "https://www.carscoops.com/wp-content/uploads/2023/02/2024-Ford-Edge-L-main.jpg" },
+  { name: "Ford Fusion", brand: "Ford", price: "$34,000", type: "Sedan", fuel: "Hybrid", img: "https://insidethehood.com/wp-content/uploads/2023/06/2024-Ford-Fusion-Hybrid-Exterior.jpg" },
+
+  // Tesla (5)
+  { name: "Tesla Model 3", brand: "Tesla", price: "$48,000", type: "Sedan", fuel: "Electric", img: "https://live.staticflickr.com/65535/53339275105_501e6670da_z.jpg" },
+  { name: "Tesla Model S", brand: "Tesla", price: "$75,000", type: "Sedan", fuel: "Electric", img: "https://image.made-in-china.com/2f0j00EMeVpzmCZvYo/2024-Brand-Tesla-4WD-Tesla-Model-3-Pure-Model-Y-Electric-Vehicle-EV-Motor-Car-Tesla-Used-Car-SUV.jpg" },
+  { name: "Tesla Model X", brand: "Tesla", price: "$82,000", type: "SUV", fuel: "Electric", img: "https://static1.topspeedimages.com/wordpress/wp-content/uploads/2023/02/tesla-model-x-4.jpg" },
+  { name: "Tesla Model Y", brand: "Tesla", price: "$60,000", type: "SUV", fuel: "Electric", img: "https://static0.carbuzzimages.com/wordpress/wp-content/uploads/2025/01/2026-tesla-model-y-juniper-exterior-front-quarter-1-1.jpg" },
+  { name: "Tesla Cybertruck", brand: "Tesla", price: "$65,000", type: "Truck", fuel: "Electric", img: "https://cdn.motor1.com/images/mgl/8ApjO2/s1/tesla-cybertruck.jpg" },
+
+  // Chevrolet (5)
+  { name: "Chevrolet Camaro", brand: "Chevrolet", price: "$40,000", type: "Sports", fuel: "Petrol", img: "https://www.motorbiscuit.com/wp-content/uploads/2023/04/Chevy-Camaro-ZL1.jpg" },
+  { name: "Chevrolet Sirado", brand: "Chevrolet", price: "$51,000", type: "Truck", fuel: "Diesel", img: "https://tse2.mm.bing.net/th/id/OIP.riwoFY70MByo1dGmhpjwywHaEK?pid=Api&P=0&h=220" },
+  { name: "Chevrolet Tahoe", brand: "Chevrolet", price: "$56,000", type: "SUV", fuel: "Petrol", img: "https://www.motortrend.com/uploads/2023/02/2023-Chevrolet-Tahoe-Z71-001.jpg" },
+  { name: "Chevrolet Malibu", brand: "Chevrolet", price: "$32,000", type: "Sedan", fuel: "Petrol", img: "https://www.motortrend.com/files/663cccbd0f8e4b0008c62747/2025chevymalibugenerator1.png" },
+  { name: "Chevrolet Bolt", brand: "Chevrolet", price: "$28,000", type: "Sedan", fuel: "Electric", img: "https://www.motortrend.com/files/6849f1babf0f4b000719f0ab/2027-chevrolet-bolt-rendering.jpg" },
+
+  // Dodge (5)
+  { name: "Dodge Charger", brand: "Dodge", price: "$55,000", type: "Sedan", fuel: "Petrol", img: "https://cdn.dealeraccelerate.com/vanguard/1/27834/1368278/1920x1440/2023-dodge-charger-srt-hellcat-redeye-widebody-jailbreak" },
+  { name: "Dodge Challenger", brand: "Dodge", price: "$60,000", type: "Sports", fuel: "Petrol", img: "https://www.gannett-cdn.com/-mm-/2887f5d7d58a75a6437c45e987fd994202334aff/c=0-156-3000-1844/local/-/media/2018/08/08/DetroitNews/B99686624Z.1_20180808160246_000_GDH242C2M.1-0.jpg?width=3000&height=1688&fit=crop&format=pjpg&auto=webp" },
+  { name: "Dodge Durango", brand: "Dodge", price: "$52,000", type: "SUV", fuel: "Petrol", img: "https://di-uploads-pod34.dealerinspire.com/billvolzswestchester/uploads/2023/02/2022-dodge-durango-gallery-exterior-9.jpg.image_.1440-1024x545.webp" },
+  { name: "Dodge Ram 1500", brand: "Dodge", price: "$48,000", type: "Truck", fuel: "Diesel", img: "https://www.vehiclerides.com/wp-content/uploads/2025/02/lifted-dodge-ram-1500.jpg" },
+  { name: "Dodge Journey", brand: "Dodge", price: "$36,000", type: "SUV", fuel: "Petrol", img: "https://s1.cdn.autoevolution.com/images/gallery/DODGE-Journey-3843_39.jpeg" },
+
+  // Jeep (5)
+  { name: "Jeep Wrangler", brand: "Jeep", price: "$46,000", type: "SUV", fuel: "Petrol", img: "https://offroadpedia.com/wp-content/uploads/2024/06/Jeep-Wrangler-1.png" },
+  { name: "Jeep Cherokee", brand: "Jeep", price: "$39,000", type: "SUV", fuel: "Petrol", img: "https://www.usnews.com/object/image/00000194-89b3-dc0d-a5ff-8bb3b84a0000/01-usnpx-2025jeepgrandcherokee-angularfront-jms.jpg?update-time=1737477043916&size=responsiveGallery" },
+  { name: "Jeep Grand", brand: "Jeep", price: "$55,000", type: "SUV", fuel: "Petrol", img: "https://amazingcarsanddrives.com/wp-content/uploads/2024/04/Jeep-Grand-Cherokee-2-1024x683.jpg" },
+  { name: "Jeep Gladiator", brand: "Jeep", price: "$52,000", type: "Truck", fuel: "Diesel", img: "https://www.jeep.com/content/dam/fca-brands/na/jeep/en_us/2025/gladiator/overview/desktop/MY25-Gladiator-Overview-Hero-2-Design-Desktop.jpg" },
+  { name: "Jeep Compass", brand: "Jeep", price: "$33,000", type: "SUV", fuel: "Petrol", img: "https://vehicle-images.dealerinspire.com/2e05-11001990/3C4NJDDN8RT585314/459256fd032df78ed52c598daac27fd2.jpg" },
+];
+
+
+const carGrid = document.getElementById("carGrid");
+const brandFilter = document.getElementById("brandFilter");
+const typeFilter = document.getElementById("typeFilter");
+
+// keep track of currently displayed cars
+let currentCars = [...cars];
+
+function displayCars(data) {
+  carGrid.innerHTML = "";
+  currentCars = data; // update current cars being displayed
+
+  data.forEach((car, index) => {
+    const card = document.createElement("div");
+    card.classList.add("car-card");
+    card.innerHTML = `
+      <img src="${car.img}" alt="${car.name}" />
+      <div class="car-info">
+        <h3>${car.name}</h3>
+        <p>${car.brand} • ${car.type} • ${car.fuel}</p>
+        <p><strong>${car.price}</strong></p>
+        <button class="view-btn" onclick="openModal(${index})">View Details</button>
+      </div>
+    `;
+    carGrid.appendChild(card);
+  });
+}
+
+function filterCars() {
+  const brand = brandFilter.value;
+  const type = typeFilter.value;
+  const filtered = cars.filter(car =>
+    (brand === "" || car.brand === brand) &&
+    (type === "" || car.type === type)
+  );
+  displayCars(filtered);
+}
+
+brandFilter.addEventListener("change", filterCars);
+typeFilter.addEventListener("change", filterCars);
+
+function scrollToCars() {
+  document.getElementById("cars").scrollIntoView({ behavior: "smooth" });
+}
+
+  // === Hamburger Menu ===
+  function toggleMenu() {
+    document.querySelector('.nav-links').classList.toggle('show');
+  }
+
+  // === Modal functions (responsive) ===
+  function openModal(index) {
+    const car = currentCars[index]; 
+    if (!car) return;
+    const modal = document.getElementById("detailModal");
+    document.getElementById("detailImg").src = car.img;
+    document.getElementById("detailName").textContent = car.name;
+    document.getElementById("detailInfo").textContent = `${car.brand} • ${car.type} • ${car.fuel}`;
+    document.getElementById("detailPrice").textContent = car.price;
+
+    modal.style.display = "flex";
+
+    // Ensure modal fits viewport
+    const modalContent = modal.querySelector('.modal-content');
+    modalContent.style.maxHeight = window.innerHeight * 0.9 + 'px';
+    modalContent.style.overflowY = 'auto';
+  }
+
+  function closeModal() {
+    document.getElementById("detailModal").style.display = "none";
+  }
+
+  // === Privacy modal ===
+  document.getElementById("privacyFooter").onclick = () => {
+    const privacyModal = document.getElementById("privacyModal");
+    privacyModal.style.display = "flex";
+    privacyModal.querySelector('.modal-content').style.maxHeight = window.innerHeight * 0.9 + 'px';
+    privacyModal.querySelector('.modal-content').style.overflowY = 'auto';
+  }
+
+  function closePrivacy() {
+    document.getElementById("privacyModal").style.display = "none";
+  }
+
+  // === AI Recommendation Responsive ===
+  document.getElementById("aiRecommendBtn").addEventListener("click", () => {
+    const budget = parseInt(document.getElementById("budget").value);
+    const type = document.getElementById("usage").value;
+    const fuel = document.getElementById("fuel").value;
+    const resultDiv = document.getElementById("aiResult");
+
+    if (!budget || !type || !fuel) {
+      resultDiv.style.color = "red";
+      resultDiv.textContent = "⚠️ Please fill all fields for accurate recommendations.";
+      return;
+    }
+
+    const suggestions = cars.filter(car =>
+      car.type === type &&
+      car.fuel === fuel &&
+      parseInt(car.price.replace(/\$|,/g, "")) <= budget + 10000
+    );
+
+    if (suggestions.length === 0) {
+      resultDiv.style.color = "orange";
+      resultDiv.textContent = "🤖 No exact matches found, try adjusting your filters.";
+    } else {
+      const car = suggestions[Math.floor(Math.random() * suggestions.length)];
+      resultDiv.style.color = "#38bdf8";
+      resultDiv.innerHTML = `
+        <h3>🤖 AI Suggests:</h3>
+        <p><strong>${car.name}</strong> (${car.brand}) – ${car.price}</p>
+        <img src="${car.img}" style="width:100%;max-width:300px;border-radius:10px;margin-top:10px;height:auto;">
+      `;
+    }
+  });
+
+  // === Window resize adjustments ===
+  window.addEventListener('resize', () => {
+    // Keep modal content max-height responsive
+    const modals = document.querySelectorAll('.modal .modal-content');
+    modals.forEach(modal => {
+      modal.style.maxHeight = window.innerHeight * 0.9 + 'px';
+      modal.style.overflowY = 'auto';
+    });
+  });
+
+  // === Smooth scroll for Explore Cars button ===
+  function scrollToCars() {
+    document.getElementById("cars").scrollIntoView({ behavior: "smooth" });
+  }
+
+  // === Intersection observer for fade-in cards ===
+  const fadeEls = document.querySelectorAll('.fade-in');
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) entry.target.classList.add('visible');
+    });
+  }, { threshold: 0.2 });
+  fadeEls.forEach(el => observer.observe(el));
+
+  // === Scroll top button ===
+  const btn = document.getElementById('scrollTopBtn');
+  window.onscroll = () => btn.style.display = (window.scrollY > 400) ? 'block' : 'none';
+  btn.onclick = () => window.scrollTo({ top: 0, behavior: 'smooth' });
+
+document.getElementById('form').addEventListener('submit', function(e) {
+    e.preventDefault(); // prevent page reload
+
+    const name = document.getElementById('name').value.trim();
+    const email = document.getElementById('email').value.trim();
+    const message = document.getElementById('message').value.trim();
+    const formMessage = document.getElementById('formMessage');
+
+    if (!name || !email || !message) {
+        formMessage.style.color = 'red';
+        formMessage.textContent = '⚠️ Please fill in all fields.';
+        return;
+    }
+
+    // simulate sending message
+    formMessage.style.color = '#38bdf8';
+    formMessage.textContent = '✅ Your message has been sent!';
+
+    // optionally, reset form
+    this.reset();
+
+    // optionally, show a modal popup
+    alert(`Thank you, ${name}! Your message has been sent.`); 
+});
+
+  </script>
+
+
+
+</body>
+</html>
